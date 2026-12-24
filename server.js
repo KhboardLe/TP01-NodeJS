@@ -1,38 +1,23 @@
-// const http = require('http');
-
-// const products = [
-//     { id: 1, name: 'Ordinateur', price: 5000 },
-//     { id: 2, name: 'Souris', price: 100 },
-//     { id: 3, name: 'Clavier', price: 250 }
-// ]; 
-
-// const server = http.createServer((req, res) => {
-//     if (req.url === '/') {
-//         res.end('Page accueil');
-    
-//     } else if (req.url === '/products') {
-//         res.setHeader('Content-Type', 'application/json');
-//         res.end(JSON.stringify(products));
-//     } else if (req.url === '/users') {
-//         res.setHeader('Content-Type', 'application/json');
-//         res.end(JSON.stringify(users));
-//     } else {
-//         res.statusCode = 404;
-//         res.end('Page introuvable');
-//     }
-// });
-//     const PORT = Number(process.env.PORT || 3000);
-//     server.listen(PORT, () => {
-//         console.log(`Serveur : ${PORT}`);
-//     }); 
-
+require('dotenv').config();
 const http = require('http');
+const mongoose = require('mongoose');
 const app = require('./app');
 
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
 app.set('port', PORT);
 
-const server = http.createServer(app);
-server.listen(PORT, () => {
-  console.log('Serveur démarré sur le port ' + PORT);
-});
+async function start() {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('Connexion MongoDB reussie !');
+    const server = http.createServer(app);
+    server.listen(PORT, () => {
+      console.log('Serveur sur le port ' + PORT);
+    });
+  } catch (error) {
+    console.error('Connexion MongoDB impossible :', error.message);
+    process.exit(1);
+  }
+}
+
+start();
